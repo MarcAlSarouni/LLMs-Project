@@ -1,0 +1,30 @@
+# Same layout as the course repository: the code lives in src/ and is installed with `pip install -e .`
+[build-system]
+requires = ["setuptools>=75.1.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "study_assistant"
+version = "1.0.0"
+description = "COE548 Final Project - multi-agent study assistant (LangChain + LangGraph)"
+dynamic = ["dependencies"]
+readme = "README.md"
+requires-python = ">=3.10"
+classifiers = [
+    "Programming Language :: Python :: 3.11",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.dynamic]
+dependencies = {file = "requirements.txt"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["study_assistant*"]
+namespaces = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests", "."]
