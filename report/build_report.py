@@ -402,13 +402,13 @@ def build():
           P(f"As in the course repository: Python 3.11 (Conda or venv), then {C('pip install -e .')}. This "
             "installs the package from src/ with the dependencies listed in requirements.txt: langchain, "
             "langgraph, langchain-google-genai, langchain-chroma, chromadb, langchain-community, pypdf, pydantic, "
-            f"python-dotenv, streamlit, grandalf, reportlab and pytest. Rename {C('.env.template')} to {C('.env')} "
+            f"python-dotenv, streamlit, grandalf, reportlab and pytest. Copy {C('.env.template')} to {C('.env')} "
             f"and set {C('GOOGLE_API_KEY')}. Paths and the model can be changed there ({C('LECTURES_DIR')}, "
             f"{C('VECTOR_DB_DIR')}, {C('GEMINI_MODEL')}). Copy the lecture PDFs into {C('data/lectures/')}, then "
             f"run {C('python -m study_assistant.vector_db_init')}, then {C('python main.py')} (or "
             f"{C('streamlit run streamlit_app.py')}, or {C('demo.py')}). Use {C('pytest')} for the offline tests "
             f"and {C('python -m eval.run_eval')} for the evaluation. <b>APIs and cost:</b> the only external "
-            "service is the Google Gemini API (gemini-2.5-flash for chat, gemini-embedding-001 for embeddings). "
+            "service is the Google Gemini API (gemini-3.5-flash for chat, gemini-embedding-001 for embeddings). "
             "The free tier is enough; on the paid tier, one tutoring turn (4-6 calls) costs well under US$0.01. "
             f"No keys are committed: {C('.env')} is git-ignored.")]
 

@@ -86,43 +86,68 @@ def load_lecture_pages(directory_path=None) -> list:
     return documents
 
 
-def build_vector_db(rebuild: bool = False, batch_size: int = 50, embeddings=None) -> int:
+def document_id(doc) -> str:
+    """Stable id per slide, so an interrupted build can resume without duplicates."""
+    return f"{doc.metadata['source']}#p{doc.metadata['page']}"
+
+
+def build_vector_db(rebuild: bool = False, batch_size: int = 30, embeddings=None,
+                    pages_per_minute: int = None) -> int:
     """
-    Embed all lecture pages into Chroma.
+    Embed all lecture pages into Chroma. Resumable: pages already in the database are skipped.
+
+    The Gemini free tier allows 100 embedding requests per minute and every page counts as one
+    request, so batches are throttled to `pages_per_minute` (EMBED_PAGES_PER_MINUTE in .env, default 90).
 
     Args:
         rebuild (bool): Delete the existing database first.
-        batch_size (int): Pages embedded per request.
+        batch_size (int): Pages embedded per call.
         embeddings: Embedding model override (used by the tests).
+        pages_per_minute (int): Throttle; 0 disables it.
 
     Returns:
         int: Number of documents in the collection.
     """
+    if pages_per_minute is None:
+        pages_per_minute = int(os.getenv("EMBED_PAGES_PER_MINUTE", "90"))
     if rebuild and config.VECTOR_DB_DIR.exists():
         shutil.rmtree(config.VECTOR_DB_DIR)
 
     vector_store = get_vector_store(embeddings)
-    existing = vector_store._collection.count()
-    if existing and not rebuild:
-        print(f"Vector DB already contains {existing} documents (use --rebuild to recreate it).")
-        return existing
-
     documents = load_lecture_pages()
-    print(f"Embedding {len(documents)} pages into {config.VECTOR_DB_DIR} ...")
-    for i in range(0, len(documents), batch_size):
-        batch = documents[i:i + batch_size]
-        for attempt in range(5):  # retry with backoff (free-tier rate limits)
+    ids = [document_id(doc) for doc in documents]
+    already = set(vector_store.get(ids=ids, include=[])["ids"])
+    todo = [(doc, doc_id) for doc, doc_id in zip(documents, ids) if doc_id not in already]
+    if not todo:
+        print(f"Vector DB is complete: {len(already)} documents (use --rebuild to recreate it).")
+        return vector_store._collection.count()
+    if already:
+        print(f"Resuming: {len(already)} pages already embedded, {len(todo)} to go.")
+    print(f"Embedding {len(todo)} pages into {config.VECTOR_DB_DIR} ...")
+
+    seconds_per_batch = 60 * batch_size / pages_per_minute if pages_per_minute else 0
+    for i in range(0, len(todo), batch_size):
+        batch_docs = [doc for doc, _ in todo[i:i + batch_size]]
+        batch_ids = [doc_id for _, doc_id in todo[i:i + batch_size]]
+        started = time.time()
+        for attempt in range(6):
             try:
                 # Add the documents to the vector store with their embeddings
-                vector_store.add_documents(batch)
+                vector_store.add_documents(batch_docs, ids=batch_ids)
                 break
             except Exception as error:  # noqa: BLE001
-                wait = 5 * 2 ** attempt
+                # 429 = per-minute quota: wait for the minute window to reset
+                wait = 65 if "429" in str(error) or "RESOURCE_EXHAUSTED" in str(error) else 5 * 2 ** attempt
                 print(f"  {type(error).__name__}: retrying in {wait}s")
                 time.sleep(wait)
         else:
-            raise RuntimeError("Embedding failed repeatedly. Check your GOOGLE_API_KEY and quota.")
-        print(f"  embedded {min(i + batch_size, len(documents))}/{len(documents)}")
+            raise RuntimeError("Embedding failed repeatedly. Check your GOOGLE_API_KEY and quota, "
+                               "then rerun: finished pages are kept and skipped.")
+        print(f"  embedded {len(already) + min(i + batch_size, len(todo))}/{len(documents)}")
+        # Throttle to stay under the free-tier requests-per-minute limit
+        remaining = seconds_per_batch - (time.time() - started)
+        if remaining > 0 and i + batch_size < len(todo):
+            time.sleep(remaining)
 
     count = vector_store._collection.count()
     print(f"Done: collection '{config.COLLECTION_NAME}' holds {count} documents.")

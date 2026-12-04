@@ -113,23 +113,23 @@ This installs everything in `requirements.txt` and makes `import study_assistant
 The project uses Google Gemini through its free tier.
 
 1. Get a key at https://aistudio.google.com/app/apikey. It looks like `AIzaSy...`.
-2. Rename `.env.template` to `.env`, then set `GOOGLE_API_KEY` in it:
+2. Copy `.env.template` to `.env` (`cp .env.template .env`), then set `GOOGLE_API_KEY` in it:
 
 ```
 GOOGLE_API_KEY=AIzaSy...
 ```
 
-`.env` is git-ignored, so the key is never committed. In the same file you can also change file paths (`LECTURES_DIR`, `VECTOR_DB_DIR`, `PROGRESS_FILE`) and the model (`GEMINI_MODEL`, default `gemini-2.5-flash`).
+`.env` is git-ignored, so the key is never committed. In the same file you can also change file paths (`LECTURES_DIR`, `VECTOR_DB_DIR`, `PROGRESS_FILE`) and the model (`GEMINI_MODEL`, default `gemini-3.5-flash`).
 
 # Data
 
-Copy the COE548 lecture PDFs into `data/lectures/`, or set `LECTURES_DIR` in `.env` to the folder that holds them. The slides are course material, so they are not committed. Then build the vector database once, which takes 1 to 3 minutes:
+Copy the COE548 lecture PDFs into `data/lectures/`, or set `LECTURES_DIR` in `.env` to the folder that holds them. The slides are course material, so they are not committed. Then build the vector database once:
 
 ```bash
 python -m study_assistant.vector_db_init
 ```
 
-Add `--rebuild` to recreate the database from scratch.
+The free tier allows 100 embedding requests per minute, so the build is throttled to 90 pages per minute and takes about 6 minutes. If it stops, run it again: pages already embedded are skipped. Add `--rebuild` to recreate the database from scratch.
 
 # Running
 
@@ -201,6 +201,6 @@ Other attribution:
 
 ## Costs
 
-* **Gemini API:** this is the only external service. The chat model is `gemini-2.5-flash` and the embedding model is `gemini-embedding-001`. The free tier is enough for this project.
-* **Paid tier:** about US$0.30 per 1M input tokens and US$2.50 per 1M output tokens. One tutoring turn makes 4 to 6 calls, about 10k tokens.
+* **Gemini API:** this is the only external service. The chat model is `gemini-3.5-flash` and the embedding model is `gemini-embedding-001`. The free tier is enough for this project.
+* **Paid tier:** see current Gemini API pricing. One tutoring turn makes 4 to 6 calls, about 10k tokens.
 * **Rate limits:** if you hit free-tier limits, run the evaluation with `EVAL_DELAY=6 python -m eval.run_eval`.

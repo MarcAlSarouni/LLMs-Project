@@ -18,11 +18,17 @@ def test_ingest_and_search_real_chroma(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "VECTOR_DB_DIR", tmp_path / "db")
     emb = DeterministicFakeEmbedding(size=64)
 
-    n = vector_db_init.build_vector_db(rebuild=True, embeddings=emb)
+    n = vector_db_init.build_vector_db(rebuild=True, embeddings=emb, pages_per_minute=0)
     assert n > 10  # one document per non-empty slide
-    assert vector_db_init.build_vector_db(embeddings=emb) == n  # second call reuses the index
+    assert vector_db_init.build_vector_db(embeddings=emb, pages_per_minute=0) == n  # complete: nothing re-embedded
 
+    # an interrupted build resumes: missing pages are added, no duplicates
     store = vector_db_init.get_vector_store(emb)
+    some_ids = store.get(include=[])["ids"][:5]
+    store.delete(ids=some_ids)
+    assert store._collection.count() == n - 5
+    assert vector_db_init.build_vector_db(embeddings=emb, pages_per_minute=0) == n
+
     tools.set_vector_store(store)
     try:
         out = tools.search_vector_db.invoke({"query": "anything"})

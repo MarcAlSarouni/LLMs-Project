@@ -13,7 +13,7 @@ from pydantic import BaseModel
 
 load_dotenv()
 
-DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
 EMBEDDING_MODEL = os.getenv("GEMINI_EMBEDDING_MODEL", "models/gemini-embedding-001")
 
 
@@ -32,7 +32,7 @@ def get_llm(model: str = DEFAULT_MODEL, temperature: float = 0.0) -> ChatGoogleG
     Creates a Gemini chat model.
 
     Args:
-        model (str): The model to use. Default is GEMINI_MODEL from .env or "gemini-2.5-flash".
+        model (str): The model to use. Default is GEMINI_MODEL from .env or "gemini-3.5-flash".
         temperature (float): The sampling temperature (0.0 = near-deterministic).
 
     Returns:

@@ -30,6 +30,7 @@ from study_assistant.graph import build_graph
 from study_assistant.schemas import Quiz, QuizQuestion
 from study_assistant.state import State
 from study_assistant.tools import get_store
+from study_assistant.utils.llms import DEFAULT_MODEL, EMBEDDING_MODEL
 
 HERE = Path(__file__).parent
 DELAY = float(os.getenv("EVAL_DELAY", "4"))
@@ -147,8 +148,8 @@ def main():
     cases = json.loads((HERE / "test_cases.json").read_text())
     out_path = HERE / "results.json"
     results = json.loads(out_path.read_text()) if out_path.exists() else {}
-    results["model"] = config.CHAT_MODEL
-    results["embedding_model"] = config.EMBEDDING_MODEL
+    results["model"] = DEFAULT_MODEL
+    results["embedding_model"] = EMBEDDING_MODEL
     if "router" in args.suites:
         print("Router suite"); results["router"] = eval_router(cases["router"])
     if "retrieval" in args.suites:

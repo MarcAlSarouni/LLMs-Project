@@ -1,10 +1,9 @@
 {
-  "_note": "Replace the names and adjust responsibilities, then run: python report/build_report.py",
+  "_note": "Edit names or responsibilities here, then run: python report/build_report.py",
   "course": "COE548 - Large Language Models",
   "members": [
-    {"name": "Team Member 1", "role": "Graph architecture & state", "work": "LangGraph workflow (graph.py), Pydantic State, MemorySaver checkpointing, conditional routing functions, main.py /state and /history commands, Streamlit app."},
-    {"name": "Team Member 2", "role": "RAG & tools", "work": "PDF loading (vector_db_init.py), Chroma vector DB with Gemini embeddings, search_vector_db, calculator and BPE tools, retrieval evaluation."},
-    {"name": "Team Member 3", "role": "Agents, prompts & structured output", "work": "Router, Tutor, Reviewer, Quiz Master, Grader and Responder prompts; Pydantic SOM schemas and validators; create_react_agent tool loop and message printer."},
-    {"name": "Team Member 4", "role": "Safety, testing & evaluation", "work": "Input guardrails, error handling, offline pytest suite with fake LLMs, evaluation script, demo script and report."}
+    {"name": "Mounir Nasrallah", "role": "Graph architecture, state & safety", "work": "LangGraph workflow (graph.py), Pydantic State, MemorySaver checkpointing, conditional routing functions, input guardrails, error handling, main.py /state and /history commands, Streamlit app."},
+    {"name": "Georges Matta", "role": "RAG, tools & evaluation", "work": "PDF loading (vector_db_init.py), Chroma vector DB with Gemini embeddings, search_vector_db, calculator, BPE and study-progress tools, evaluation script and test cases."},
+    {"name": "Marc Al Sarouni", "role": "Agents, prompts & structured output", "work": "Router, Tutor, Reviewer, Quiz Master, Grader and Responder prompts; Pydantic SOM schemas and validators; create_react_agent tool loop and message printer; offline pytest suite, demo script and report."}
   ]
 }

@@ -8,3 +8,4 @@ data/lectures/*.pdf
 data/progress.json
 .DS_Store
 *.egg-info/
+.vscode/
