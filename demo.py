@@ -1,14 +1,4 @@
-"""
-Scripted demonstration of every execution path of the graph (used for the demo video).
-Prints message types, tool calls, state updates and checkpoints.
-
-The demo is split in two parts that complement each other:
-    python demo1.py   part 1: graph, Tutor + Reviewer, the three custom/RAG tools, checkpointed state
-    python demo2.py   part 2: Quiz Master -> Grader across turns, safeguards, memory, thread isolation
-    python demo.py    both parts in one run
-
-Add --step to pause before each turn (press Enter), which makes it easier to narrate while recording.
-"""
+"""Scripted demo of every path of the graph. demo1.py and demo2.py run each half; --step pauses between turns."""
 
 import sys
 

@@ -1,12 +1,5 @@
-# Builds the vector database used by the RAG tool.
-# Adapted from the course script LangChain_Scripts/P4_VectorDBInit.py:
-#   same pipeline (PyPDFLoader -> embeddings -> Chroma with cosine similarity, persisted to disk),
-#   with Gemini embeddings, lecture/page metadata for citations, batching with retries for the
-#   free-tier rate limits, and the folder path taken from .env instead of being hard-coded.
-#
-# Run once before using the assistant:
-#     python -m study_assistant.vector_db_init            # build (skips if already built)
-#     python -m study_assistant.vector_db_init --rebuild  # delete and rebuild
+# Builds the Chroma vector DB from the lecture PDFs (based on P4_VectorDBInit.py)
+# python -m study_assistant.vector_db_init [--rebuild]
 
 import argparse
 import os
@@ -136,7 +129,7 @@ def build_vector_db(rebuild: bool = False, batch_size: int = 30, embeddings=None
                 vector_store.add_documents(batch_docs, ids=batch_ids)
                 break
             except Exception as error:  # noqa: BLE001
-                # 429 = per-minute quota: wait for the minute window to reset
+                # 429: wait for the per-minute quota to reset
                 wait = 65 if "429" in str(error) or "RESOURCE_EXHAUSTED" in str(error) else 5 * 2 ** attempt
                 print(f"  {type(error).__name__}: retrying in {wait}s")
                 time.sleep(wait)
@@ -144,7 +137,7 @@ def build_vector_db(rebuild: bool = False, batch_size: int = 30, embeddings=None
             raise RuntimeError("Embedding failed repeatedly. Check your GOOGLE_API_KEY and quota, "
                                "then rerun: finished pages are kept and skipped.")
         print(f"  embedded {len(already) + min(i + batch_size, len(todo))}/{len(documents)}")
-        # Throttle to stay under the free-tier requests-per-minute limit
+        # stay under the requests-per-minute limit
         remaining = seconds_per_batch - (time.time() - started)
         if remaining > 0 and i + batch_size < len(todo):
             time.sleep(remaining)

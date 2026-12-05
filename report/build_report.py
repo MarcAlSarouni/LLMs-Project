@@ -1,12 +1,4 @@
-"""
-Builds report/COE548_Final_Report.pdf (max 6 pages) with ReportLab.
-
-Live-evaluation numbers are read from eval/results.json (produced by `python -m eval.run_eval`);
-offline test numbers from report/test_results.txt (produced by `pytest`). Team names come from
-report/team.json. Re-run this script after updating any of those files.
-
-    python report/build_report.py
-"""
+"""Builds report/COE548_Final_Report.pdf from eval/results.json, report/test_results.txt and report/team.json."""
 
 import json
 from pathlib import Path
@@ -57,9 +49,7 @@ def table(rows, widths, header=True, font=7.6):
     return t
 
 
-# ---------------------------------------------------------------------------
-# Architecture diagram (drawn with ReportLab shapes)
-# ---------------------------------------------------------------------------
+# ---- Architecture diagram (drawn with ReportLab shapes) ----
 def diagram():
     d = Drawing(7.1 * inch, 2.55 * inch)
     W, H = 82, 26
@@ -139,9 +129,7 @@ def diagram():
     return d
 
 
-# ---------------------------------------------------------------------------
-# Results helpers
-# ---------------------------------------------------------------------------
+# ---- Results helpers ----
 def pct(x):
     return "n/a" if x is None else f"{100 * x:.0f}%"
 
@@ -208,9 +196,7 @@ def results_section():
     return story
 
 
-# ---------------------------------------------------------------------------
-# Report content
-# ---------------------------------------------------------------------------
+# ---- Report content ----
 def build():
     team = json.loads((HERE / "team.json").read_text())
     names = ", ".join(m["name"] for m in team["members"])

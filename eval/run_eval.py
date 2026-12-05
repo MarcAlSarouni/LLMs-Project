@@ -1,18 +1,7 @@
 """
-Quantitative evaluation (needs GOOGLE_API_KEY and a built vector DB).
+Evaluation suites: router, retrieval, end_to_end, quiz. Results go to eval/results.json.
 
-    python -m eval.run_eval                 # all suites
-    python -m eval.run_eval --suites router retrieval
-    EVAL_DELAY=6 python -m eval.run_eval    # slower, for free-tier rate limits
-
-Suites
-  router     : intent accuracy of the Router agent on 25 labelled messages (+ confusion pairs)
-  retrieval  : hit@k and MRR of the vector search on 20 queries with known source lectures
-  end_to_end : full graph on 8 tutoring questions - reviewer pass rate, revisions, citation
-               rate, tool usage and latency
-  quiz       : 3 generated quizzes - schema validity and source grounding
-
-Results are written to eval/results.json (read by report/build_report.py).
+    python -m eval.run_eval [--suites router retrieval ...]
 """
 
 import argparse

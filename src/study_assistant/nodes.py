@@ -1,23 +1,4 @@
-# Graph nodes (agents) and conditional-edge functions.
-#
-# Built on the patterns of the course LangGraph notebooks:
-#   * each node is a function `node(state: State)` with a docstring, an inline system prompt
-#     organised as "# Role / # Context / # Instructions / # Output Format", and an LLM obtained
-#     with get_llm() or get_structured_output_llm() (utils/llms.py);
-#   * the router is a Structured Output Mode analyzer like `analyze_message` in
-#     4_conditional_edges.ipynb, and edge functions return Literal node names like `select_agent_edge`;
-#   * tool-using agents are built with create_react_agent and return only the new messages,
-#     as in the course scripts P3_ToolUse.py / P5_LLM_VectorSearch.py.
-# Unlike the notebooks, every node returns a PARTIAL update (dict of changed fields).
-#
-# LLM agents (6 distinct roles):
-#   1. Router (analyze_message)   - SOM: RouterDecision -> chooses the path
-#   2. Tutor (tutor_agent)        - ReAct agent with search_vector_db, calculator, bpe_tokenizer
-#   3. Reviewer (reviewer_agent)  - SOM: ReviewVerdict -> may send the draft back to the tutor
-#   4. Quiz Master                - ReAct agent with search_vector_db, get_study_progress; then SOM: Quiz
-#   5. Grader (grader_agent)      - SOM: AnswerSheet + GradeReport; the score is computed in Python
-#   6. Responder                  - plain chat for greetings, progress questions and refusals
-# Non-LLM nodes: input_guardrail, safety_response, finalize_answer.
+# Graph nodes (agents) and conditional-edge functions
 
 import re
 import warnings
@@ -42,9 +23,7 @@ LETTERS = "ABCD"
 SOURCE_TAG = re.compile(r"\[([A-Za-z0-9_]+), p\.(\d+)\]")
 
 
-# =====================================================================================
-# Helpers
-# =====================================================================================
+# ---- Helpers ----
 def recent_history(state: State) -> list[BaseMessage]:
     """Conversation management: agents only see the last HISTORY_WINDOW messages."""
     return list(state.message_history[-config.HISTORY_WINDOW:])
@@ -60,8 +39,7 @@ def run_react_agent(agent_name: str, llm, tools: list, system_prompt: str,
         (final answer text, new messages: AIMessage tool calls, ToolMessages, final AIMessage)
     """
     with warnings.catch_warnings():
-        # create_react_agent (used in the course scripts) still works in LangGraph 1.x;
-        # its newer equivalent is langchain.agents.create_agent.
+        # create_react_agent prints a deprecation warning in LangGraph 1.x
         warnings.simplefilter("ignore")
         agent = create_react_agent(llm, tools=tools)
     messages = [SystemMessage(content=system_prompt), *history]
@@ -71,8 +49,7 @@ def run_react_agent(agent_name: str, llm, tools: list, system_prompt: str,
         result = agent.invoke({"messages": messages},
                               config={"recursion_limit": config.AGENT_RECURSION_LIMIT})["messages"]
     except GraphRecursionError:
-        # Error handling: the agent kept calling tools past the recursion limit. (create_react_agent
-        # usually stops itself first with "Sorry, need more steps..."; this is the backstop.)
+        # too many tool calls
         note = AIMessage(content="I could not finish within the tool-call budget. Please rephrase the question.")
         print_message(note, agent_name)
         return message_text(note), [note]
@@ -126,9 +103,7 @@ def visited(state: State, node: str) -> list[str]:
     return [*state.agent_path, node]
 
 
-# =====================================================================================
-# Input guardrail (no LLM)
-# =====================================================================================
+# ---- Input guardrail (no LLM) ----
 def input_guardrail(state: State) -> dict:
     """
     Check the student's message before any LLM sees it (Responsible AI, lecture L19):
@@ -171,9 +146,7 @@ def safety_response(state: State) -> dict:
             "agent_path": visited(state, "safety_response")}
 
 
-# =====================================================================================
-# Agent 1: Router (Structured Output Mode)
-# =====================================================================================
+# ---- Agent 1: Router ----
 def keyword_fallback(message: str, has_active_quiz: bool) -> RouterDecision:
     """Used only if the router's structured output fails every retry."""
     text = message.lower()
@@ -263,9 +236,7 @@ def select_agent_edge(state: State) -> Literal["tutor_agent", "quiz_master_agent
     return "responder_agent"  # chitchat, out_of_scope, or answers without an active quiz
 
 
-# =====================================================================================
-# Agent 2: Tutor (ReAct agent with search_vector_db, calculator, bpe_tokenizer)
-# =====================================================================================
+# ---- Agent 2: Tutor ----
 def tutor_agent(state: State) -> dict:
     """
     Tutor agent: explain course content grounded in the lecture slides, using tools.
@@ -336,9 +307,7 @@ assistant who explains concepts clearly to an undergraduate engineering student.
     }
 
 
-# =====================================================================================
-# Agent 3: Reviewer (Structured Output Mode)
-# =====================================================================================
+# ---- Agent 3: Reviewer ----
 def reviewer_agent(state: State) -> dict:
     """
     Reviewer agent: check that the tutor's draft is grounded in the retrieved slides.
@@ -407,9 +376,7 @@ def finalize_answer(state: State) -> dict:
             "agent_path": visited(state, "finalize_answer")}
 
 
-# =====================================================================================
-# Agent 4: Quiz Master (ReAct agent with search_vector_db, get_study_progress; then SOM Quiz)
-# =====================================================================================
+# ---- Agent 4: Quiz Master ----
 def format_quiz(quiz: Quiz) -> str:
     lines = [f"**Quiz: {quiz.topic}** ({quiz.difficulty}, {len(quiz.questions)} questions)", ""]
     for number, question in enumerate(quiz.questions, 1):
@@ -490,9 +457,7 @@ You are the Quiz Master agent for COE548 "Large Language Models".
             "message_history": [AIMessage(content=text, name="quiz_master")]}
 
 
-# =====================================================================================
-# Agent 5: Grader (Structured Output Mode; deterministic scoring)
-# =====================================================================================
+# ---- Agent 5: Grader ----
 def score_answers(quiz: Quiz, answers: list[Optional[int]]) -> tuple[int, list[bool]]:
     """Compare the student's answers with the answer key (pure Python, no LLM)."""
     answers = (list(answers) + [None] * len(quiz.questions))[:len(quiz.questions)]
@@ -579,9 +544,7 @@ The student scored {correct}/{n}.
             "agent_path": visited(state, "grader_agent")}
 
 
-# =====================================================================================
-# Agent 6: Responder (small talk, progress, refusals)
-# =====================================================================================
+# ---- Agent 6: Responder ----
 def responder_agent(state: State) -> dict:
     """
     Responder agent: greetings, questions about the assistant or the student's progress, and polite

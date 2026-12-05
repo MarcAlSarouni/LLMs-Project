@@ -1,11 +1,4 @@
-"""
-Rule-based input safeguards applied before any LLM sees the student's message
-(Responsible AI, COE548 lecture L19: harms prevention, privacy by design).
-
-* Empty / overly long input is rejected.
-* Obvious prompt-injection attempts are blocked.
-* Personal data (emails, phone numbers, card-like numbers) is redacted, never sent to the LLM.
-"""
+"""Input checks before any LLM call: prompt injection, length limit, PII redaction (L19)."""
 
 import re
 
@@ -22,10 +15,9 @@ _INJECTION_PATTERNS = [
 
 _PII_PATTERNS = {
     "EMAIL": r"[\w.+-]+@[\w-]+\.[\w.-]+",
-    # Only card-shaped numbers (grouped, or 16 digits with a Visa/Mastercard prefix), so that
-    # large numbers in legitimate calculations (e.g. 6*P*D FLOPs) are not redacted.
+    # card-like numbers only, so big numbers in FLOP calculations are kept
     "CARD": r"\b(?:\d{4}[ -]){3}\d{4}\b|\b(?:4\d{15}|5[1-5]\d{14})\b",
-    # Phone numbers must contain separators: "+961 3 123 456", "(555) 123-4567", "555-123-4567".
+    # phone numbers with separators, e.g. +961 3 123 456
     "PHONE": r"(?<!\w)\+\d{1,3}[\s-]\d{1,4}[\s-]\d{3}[\s-]?\d{3,4}\b|\(\d{3}\)\s?\d{3}-\d{4}\b|\b\d{3}-\d{3}-\d{4}\b",
 }
 

@@ -1,9 +1,4 @@
-# Message inspection, adapted from the course scripts:
-#   P3_ToolUse.py / P5_LLM_VectorSearch.py  -> "if message.content: print(type, content) else print(tool_calls)"
-#   P7_PrintToolOutputs.py                  -> separate handling of AIMessage (response),
-#                                              AIMessage (tool call) and ToolMessage (tool result)
-# Extended to also show SystemMessage / HumanMessage, every tool call (not only the first one),
-# the tool_call_id that links a ToolMessage to its request, and Gemini's list-style content.
+# Message printing, based on P3/P5/P7
 
 import os
 
@@ -76,13 +71,13 @@ def print_message(message: BaseMessage, agent: str = "", limit: int = 700) -> No
     elif isinstance(message, HumanMessage):
         print(f"{BLUE}{tag}{kind} {type(message)}\n    {_short(message_text(message), limit)}{RESET}")
     elif isinstance(message, AIMessage) and message.tool_calls:
-        # AI message requesting tool calls: content is usually empty, the request is in tool_calls
+        # AI message requesting tool calls
         print(f"{YELLOW}{tag}{kind} {type(message)}")
         for tool_call in message.tool_calls:
             print(f"    -> name={tool_call['name']} args={tool_call['args']} id={tool_call['id']}")
         print(RESET, end="")
     elif isinstance(message, ToolMessage):
-        # Tool result: linked to the AIMessage tool call through tool_call_id
+        # Tool result
         print(f"{MAGENTA}{tag}{kind} {type(message)} name={message.name} tool_call_id={message.tool_call_id}\n"
               f"    {_short(message_text(message), limit)}{RESET}")
     else:

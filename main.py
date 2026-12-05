@@ -1,12 +1,5 @@
-# Command-line chat with the multi-agent study assistant.
-# Same loop as the course notebooks (3_memory.ipynb / 4_conditional_edges.ipynb):
-#   inputs = {"user_message": ...}; config = {"configurable": {"thread_id": ...}}; graph.invoke(...)
-# but streamed with stream_mode="updates" so each node's partial state update is printed.
-#
-#   python main.py                  # thread "1"
-#   python main.py --thread alice   # another conversation (separate checkpoint thread)
-#
-# Commands: /state  /history  /thread <id>  /graph  /quit
+# Terminal chat. Same loop as the LangGraph notebooks, streamed with stream_mode="updates".
+# Commands: /state /history /thread <id> /graph /quit
 
 import argparse
 import json

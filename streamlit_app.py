@@ -1,9 +1,4 @@
-# Streamlit interface, adapted from the course script LangChain_Scripts/P7_PrintToolOutputs.py:
-# the chat is rendered with st.chat_message, AI tool calls and tool results are shown in st.status
-# boxes, and the graph is kept in st.session_state so it is created only once. The sidebar shows
-# the checkpointed LangGraph state (intent, path, quiz, scores) after each turn.
-#
-#   streamlit run streamlit_app.py
+# Streamlit chat UI (based on P7). Run: streamlit run streamlit_app.py
 
 import uuid
 
@@ -32,7 +27,7 @@ def main():
     st.title("COE548 Study Assistant")
     st.write("Ask about any lecture topic, ask for a quiz, then send your answers (e.g. `1-A, 2-C`).")
 
-    # Create the graph only once (session state is not reset when the page re-runs)
+    # Create the graph only once
     if "graph" not in st.session_state:
         st.session_state.graph = build_graph()
         st.session_state.thread_id = str(uuid.uuid4())

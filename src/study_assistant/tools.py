@@ -1,17 +1,4 @@
-# Tools available to the agents.
-# Pattern from the course scripts P3_ToolUse.py and P5_LLM_VectorSearch.py: a Python function
-# decorated with @tool; the docstring and type hints tell the LLM what the tool does and how to
-# call it; the tool returns a string, which ends up in a ToolMessage that the LLM reads.
-#
-# | Tool               | Kind                            | Used by             |
-# |--------------------|---------------------------------|---------------------|
-# | search_vector_db   | Vectorized RAG (adapted from P5) | Tutor, Quiz Master  |
-# | calculator         | Custom (team-built)             | Tutor               |
-# | bpe_tokenizer      | Custom (team-built)             | Tutor               |
-# | get_study_progress | Custom (team-built)             | Quiz Master         |
-#
-# Every tool catches its own errors and returns an "ERROR: ..." string instead of raising, so a bad
-# tool call never crashes the graph: the LLM reads the error and can try again.
+# Agent tools: search_vector_db (RAG, from P5), calculator, bpe_tokenizer, get_study_progress
 
 import ast
 import json
@@ -24,9 +11,7 @@ from langchain.tools import tool  # Decorator that converts a Python function in
 
 from study_assistant import config
 
-# ---------------------------------------------------------------------------
-# 1. Vectorized RAG over the course lectures (adapted from search_vector_db in P5)
-# ---------------------------------------------------------------------------
+# ---- 1. Vectorized RAG over the course lectures ----
 _vector_store = None
 
 
@@ -63,13 +48,13 @@ def search_vector_db(query: str) -> str:
         str: The most similar slides, each tagged with [lecture, page] and its cosine similarity.
     """
     try:
-        # Perform similarity search and get the top-k results with their relevance scores
+        # Perform similarity search
         results = get_store().similarity_search_with_relevance_scores(query, k=config.RAG_TOP_K)
     except Exception as error:  # noqa: BLE001
         return f"ERROR: lecture search failed ({error})."
     if not results:
         return "No relevant lecture passages found."
-    # Combine all document contents into a single string, tagged for citations
+    # Combine the results into one string
     blocks = []
     for doc, score in results:
         text = " ".join(doc.page_content.split())
@@ -78,9 +63,7 @@ def search_vector_db(query: str) -> str:
     return "\n\n---\n\n".join(blocks)
 
 
-# ---------------------------------------------------------------------------
-# 2. Safe scientific calculator (custom)
-# ---------------------------------------------------------------------------
+# ---- 2. Safe scientific calculator ----
 _BIN_OPS = {
     ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
     ast.Div: operator.truediv, ast.Pow: operator.pow, ast.Mod: operator.mod,
@@ -194,9 +177,7 @@ def calculator(expression: str) -> str:
     return f"{expression} = {result}"
 
 
-# ---------------------------------------------------------------------------
-# 3. Byte Pair Encoding tokenizer (custom; algorithm from lecture L4 / in-class notebook)
-# ---------------------------------------------------------------------------
+# ---- 3. Byte Pair Encoding tokenizer ----
 def _pair_frequencies(tokenized_corpus):
     pair_freqs = Counter()
     for word in tokenized_corpus:
@@ -228,8 +209,7 @@ def run_bpe(text: str, num_merges: int):
         freqs = _pair_frequencies(corpus)
         if not freqs:
             break
-        # Same rule as the in-class notebook: max(pair_freqs, key=pair_freqs.get), so ties go to
-        # the pair seen first in the corpus.
+        # same tie-break as the in-class notebook
         best_pair = max(freqs, key=freqs.get)
         count = freqs[best_pair]
         if count < 2:  # no pair repeats -> nothing useful left to merge
@@ -271,9 +251,7 @@ def bpe_tokenizer(text: str, num_merges: int = 10) -> str:
     return "\n".join(lines)
 
 
-# ---------------------------------------------------------------------------
-# 4. Student progress tracker (custom; persistent JSON file)
-# ---------------------------------------------------------------------------
+# ---- 4. Student progress tracker ----
 def load_progress() -> dict:
     try:
         return json.loads(config.PROGRESS_FILE.read_text())
@@ -321,6 +299,6 @@ def get_study_progress(topic: str = "") -> str:
             f"Most frequent weak topics: {weak_str}\nRecent attempts:\n{recent}")
 
 
-# Toolsets: overlapping but not identical
+# Toolsets
 TUTOR_TOOLS = [search_vector_db, calculator, bpe_tokenizer]
 QUIZ_MASTER_TOOLS = [search_vector_db, get_study_progress]

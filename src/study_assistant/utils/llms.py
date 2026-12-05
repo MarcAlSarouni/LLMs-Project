@@ -1,9 +1,4 @@
-# Adapted from the course repository: src/llms_course/utils/llms.py
-# The course helper builds ChatOpenAI models; the course README uses Google Gemini (free tier),
-# so this version builds Gemini models with the same two helper functions:
-#   get_llm(...)                       -> a chat model
-#   get_structured_output_llm(schema)  -> a chat model in Structured Output Mode (Pydantic)
-# plus get_embeddings() for the vector database (adapted from P4_VectorDBInit.py).
+# Based on the course utils/llms.py, using Gemini instead of OpenAI
 
 import os
 

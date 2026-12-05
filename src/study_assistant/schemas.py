@@ -1,10 +1,4 @@
-"""
-Pydantic schemas used in Structured Output Mode (SOM).
-
-The LLM is forced (via `llm.with_structured_output(Schema)`) to return JSON matching these
-models; Pydantic then validates types, ranges and cross-field constraints. If validation fails
-the agents retry and finally fall back to a safe default (see agents.py).
-"""
+"""Pydantic schemas for structured output."""
 
 from typing import Literal, Optional
 

@@ -1,8 +1,4 @@
-"""
-End-to-end tests of the LangGraph workflow with scripted fake LLMs (no API key needed):
-routing, the create_react_agent tool loop, message types, partial state updates, the reviewer
-loop, and MemorySaver checkpoint continuity across turns and threads.
-"""
+"""Graph tests with fake LLMs."""
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
@@ -52,7 +48,7 @@ def test_explain_path_runs_real_tools(provider, capsys):
     assert state["final_response"].startswith("Softmax gives")
     # long-term memory keeps only the human turn and the final answer ...
     assert [type(m).__name__ for m in state["message_history"]] == ["HumanMessage", "AIMessage"]
-    # ... while the turn trace keeps the tool traffic (AI tool calls + ToolMessages + final AIMessage)
+    # turn trace keeps the tool messages
     assert [message_kind(m) for m in state["turn_messages"]] == [
         "AIMessage (tool call)", "ToolMessage (tool result)", "AIMessage (tool call)",
         "ToolMessage (tool result)", "AIMessage (response)"]
@@ -106,7 +102,7 @@ def test_quiz_then_grade_uses_checkpointed_quiz(provider):
     assert "Plan:" not in s1["final_response"] and "explanation" not in s1["final_response"]
     assert provider.bound_tools[0] == ["search_vector_db", "get_study_progress"]
 
-    # Turn 2: grade; same thread, so the quiz is restored from the MemorySaver checkpoint
+    # Turn 2: grade (quiz restored from the checkpoint)
     route(provider, "grade")
     provider.structure("grader", "AnswerSheet", {"answers": [0, 2]})
     provider.structure("grader", "GradeReport", {
@@ -120,7 +116,7 @@ def test_quiz_then_grade_uses_checkpointed_quiz(provider):
     assert s2["turn_count"] == 2 and len(s2["message_history"]) == 4
     assert "Score: 1/2" in s2["final_response"]
     assert load_progress()["attempts"][0]["weak_topics"] == ["end-of-word marker"]
-    # one checkpoint per executed node across both turns; other threads are isolated
+    # checkpoints per node; other threads are empty
     assert len(list(graph.get_state_history(cfg("t4")))) >= 8
     assert graph.get_state(cfg("another")).values == {}
 
@@ -171,7 +167,7 @@ def test_tool_loop_is_bounded(provider):
     graph = build_graph()
     graph.invoke({"user_message": "explain"}, config=cfg("t9"))
     state = graph.get_state(cfg("t9")).values
-    # the ReAct agent is stopped by the recursion limit instead of looping 30 times
+    # stopped by the recursion limit
     assert len(state["tools_used"]) < 10
     assert "need more steps" in state["final_response"] or "tool-call budget" in state["final_response"]
 

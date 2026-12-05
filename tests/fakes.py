@@ -1,11 +1,4 @@
-"""
-Scripted fake LLMs so the whole graph runs offline, without an API key.
-
-FakeProvider.get_llm(...) returns a real LangChain BaseChatModel (so create_react_agent accepts it)
-that replies with scripted AIMessages; get_structured_output_llm(schema) returns an object whose
-.invoke() returns scripted Pydantic objects. Replies are scripted per agent: the provider reads the
-agent from the system prompt ("You are the Tutor agent", ...).
-"""
+"""Scripted fake LLMs so the graph can be tested offline."""
 
 import re
 from collections import defaultdict, deque
