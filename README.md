@@ -15,6 +15,8 @@ It is built on the examples in the course repository
 
 The submission ZIP already contains the vector database (`vector_db/`) and the lecture PDFs, so there is nothing to build. You only need Python 3.11 and a Gemini API key.
 
+The GitHub repository does **not** contain these two folders: the slides are course material, so they are git-ignored. If you cloned the repository instead of using the ZIP, follow [Data](#data) first to add the PDFs and build the vector database.
+
 Mac / Linux:
 
 ```bash
@@ -155,7 +157,7 @@ GOOGLE_API_KEY=AIzaSy...
 
 # Data
 
-If you use the submission ZIP, the PDFs and the vector database are already included: skip this section.
+If you use the submission ZIP, the PDFs and the vector database are already included: skip this section. A clone of the GitHub repository does not include them.
 
 Otherwise, copy the COE548 lecture PDFs into `data/lectures/`, or set `LECTURES_DIR` in `.env` to the folder that holds them. The slides are course material, so they are not committed. Then build the vector database once:
 
