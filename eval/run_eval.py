@@ -156,6 +156,7 @@ def main():
         print("Retrieval suite"); results["retrieval"] = eval_retrieval(cases["retrieval"])
     if "end_to_end" in args.suites:
         print("End-to-end suite"); results["end_to_end"] = eval_end_to_end(cases["end_to_end"])
+        results["end_to_end"]["agent_recursion_limit"] = config.AGENT_RECURSION_LIMIT
     if "quiz" in args.suites:
         print("Quiz suite"); results["quiz"] = eval_quiz()
     out_path.write_text(json.dumps(results, indent=2, default=str))

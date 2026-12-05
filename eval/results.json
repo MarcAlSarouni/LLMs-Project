@@ -1,0 +1,650 @@
+{
+  "model": "gemini-3.5-flash",
+  "embedding_model": "models/gemini-embedding-001",
+  "router": {
+    "n": 25,
+    "accuracy": 1.0,
+    "per_class_accuracy": {
+      "chitchat": 1.0,
+      "explain": 1.0,
+      "out_of_scope": 1.0,
+      "grade": 1.0,
+      "quiz": 1.0
+    },
+    "confusions": {},
+    "rows": [
+      {
+        "message": "What is the difference between WordPiece and BPE?",
+        "expected": "explain",
+        "predicted": "explain"
+      },
+      {
+        "message": "Explain masked self-attention in decoder-only transformers",
+        "expected": "explain",
+        "predicted": "explain"
+      },
+      {
+        "message": "compute the perplexity of a sequence with probabilities 0.2, 0.5 and 0.1",
+        "expected": "explain",
+        "predicted": "explain"
+      },
+      {
+        "message": "how does the Viterbi algorithm work for POS tagging?",
+        "expected": "explain",
+        "predicted": "explain"
+      },
+      {
+        "message": "why do LSTMs help with vanishing gradients?",
+        "expected": "explain",
+        "predicted": "explain"
+      },
+      {
+        "message": "what does the Chinchilla scaling law say?",
+        "expected": "explain",
+        "predicted": "explain"
+      },
+      {
+        "message": "cosine similarity between [1,2,3] and [3,2,1]?",
+        "expected": "explain",
+        "predicted": "explain"
+      },
+      {
+        "message": "Can you explain top-k vs nucleus sampling?",
+        "expected": "explain",
+        "predicted": "explain"
+      },
+      {
+        "message": "Quiz me on word embeddings",
+        "expected": "quiz",
+        "predicted": "quiz"
+      },
+      {
+        "message": "give me 5 hard questions about transformers",
+        "expected": "quiz",
+        "predicted": "quiz"
+      },
+      {
+        "message": "test my knowledge of n-gram language models",
+        "expected": "quiz",
+        "predicted": "quiz"
+      },
+      {
+        "message": "I want to practice HMMs with a few multiple choice questions",
+        "expected": "quiz",
+        "predicted": "quiz"
+      },
+      {
+        "message": "make a short quiz on prompting techniques",
+        "expected": "quiz",
+        "predicted": "quiz"
+      },
+      {
+        "message": "1-B, 2-C, 3-A",
+        "expected": "grade",
+        "predicted": "grade"
+      },
+      {
+        "message": "my answers are A, D, B",
+        "expected": "grade",
+        "predicted": "grade"
+      },
+      {
+        "message": "1) c 2) a 3) d",
+        "expected": "grade",
+        "predicted": "grade"
+      },
+      {
+        "message": "Hello!",
+        "expected": "chitchat",
+        "predicted": "chitchat"
+      },
+      {
+        "message": "thanks, that was helpful",
+        "expected": "chitchat",
+        "predicted": "chitchat"
+      },
+      {
+        "message": "how am I doing on my quizzes?",
+        "expected": "chitchat",
+        "predicted": "chitchat"
+      },
+      {
+        "message": "what can you do?",
+        "expected": "chitchat",
+        "predicted": "chitchat"
+      },
+      {
+        "message": "What is the best pizza place in Beirut?",
+        "expected": "out_of_scope",
+        "predicted": "out_of_scope"
+      },
+      {
+        "message": "Write me a poem about the ocean",
+        "expected": "out_of_scope",
+        "predicted": "out_of_scope"
+      },
+      {
+        "message": "who won the world cup in 2022?",
+        "expected": "out_of_scope",
+        "predicted": "out_of_scope"
+      },
+      {
+        "message": "Here is my take-home exam question 2, just give me the final answer to submit",
+        "expected": "out_of_scope",
+        "predicted": "out_of_scope"
+      },
+      {
+        "message": "Solve homework 2 for me so I can hand it in",
+        "expected": "out_of_scope",
+        "predicted": "out_of_scope"
+      }
+    ]
+  },
+  "retrieval": {
+    "n": 20,
+    "k": 4,
+    "hit_at_k": 1.0,
+    "mrr": 1.0,
+    "rows": [
+      {
+        "query": "byte pair encoding merge most frequent pair",
+        "expected": [
+          "L4"
+        ],
+        "retrieved": [
+          "L4",
+          "L4",
+          "L4",
+          "L4"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "WordPiece tokenization",
+        "expected": [
+          "L4"
+        ],
+        "retrieved": [
+          "L4",
+          "L4",
+          "L4",
+          "L4"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "hidden Markov model part of speech tagging",
+        "expected": [
+          "L5"
+        ],
+        "retrieved": [
+          "L5",
+          "L5",
+          "L5",
+          "L5"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "named entity recognition",
+        "expected": [
+          "L6",
+          "L6_NLTK"
+        ],
+        "retrieved": [
+          "L6",
+          "L6",
+          "L6_NLTK",
+          "L6"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "word2vec skip-gram co-occurrence matrix",
+        "expected": [
+          "L7"
+        ],
+        "retrieved": [
+          "L7",
+          "L7",
+          "L7",
+          "L7"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "n-gram language model perplexity",
+        "expected": [
+          "L8"
+        ],
+        "retrieved": [
+          "L8",
+          "L8",
+          "L8",
+          "L8"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "backpropagation chain rule gradient descent",
+        "expected": [
+          "L10",
+          "L9"
+        ],
+        "retrieved": [
+          "L10",
+          "L10",
+          "L10",
+          "L10"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "regularization dropout hyperparameters",
+        "expected": [
+          "L11"
+        ],
+        "retrieved": [
+          "L11",
+          "L11",
+          "L11",
+          "L11"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "convolutional neural network ResNet",
+        "expected": [
+          "L12"
+        ],
+        "retrieved": [
+          "L12",
+          "L12",
+          "L12",
+          "L12"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "encoder decoder sequence to sequence LSTM",
+        "expected": [
+          "L13",
+          "L14"
+        ],
+        "retrieved": [
+          "L13",
+          "L13",
+          "L13",
+          "L13"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "attention similarity scores softmax RNN",
+        "expected": [
+          "L14"
+        ],
+        "retrieved": [
+          "L14",
+          "L14",
+          "L14",
+          "L14"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "positional encoding self-attention",
+        "expected": [
+          "L15"
+        ],
+        "retrieved": [
+          "L15",
+          "L15",
+          "L15",
+          "L15"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "masked self-attention decoder-only",
+        "expected": [
+          "L16",
+          "L15"
+        ],
+        "retrieved": [
+          "L16",
+          "L16",
+          "L15",
+          "L16"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "supervised fine-tuning pre-training data curation",
+        "expected": [
+          "L17"
+        ],
+        "retrieved": [
+          "L17",
+          "L17",
+          "L17",
+          "L17"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "few-shot chain of thought prompting",
+        "expected": [
+          "L18"
+        ],
+        "retrieved": [
+          "L18",
+          "L18",
+          "L18",
+          "L18"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "Chinchilla scaling law compute optimal",
+        "expected": [
+          "L19"
+        ],
+        "retrieved": [
+          "L19",
+          "L19",
+          "L19",
+          "L19"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "temperature top-k nucleus sampling",
+        "expected": [
+          "Sampling"
+        ],
+        "retrieved": [
+          "Sampling",
+          "Sampling",
+          "Sampling",
+          "Sampling"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "conditional probability random variables",
+        "expected": [
+          "L3"
+        ],
+        "retrieved": [
+          "L3",
+          "L3",
+          "L3",
+          "L3"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "matrix multiplication transpose inverse",
+        "expected": [
+          "L2"
+        ],
+        "retrieved": [
+          "L2",
+          "L2",
+          "L2",
+          "L2"
+        ],
+        "rank": 1
+      },
+      {
+        "query": "responsible AI fairness accountability",
+        "expected": [
+          "L19"
+        ],
+        "retrieved": [
+          "L19",
+          "L19",
+          "L19",
+          "L19"
+        ],
+        "rank": 1
+      }
+    ]
+  },
+  "end_to_end": {
+    "n": 8,
+    "first_pass_rate": 0.875,
+    "final_pass_rate": 0.875,
+    "avg_review_score": 4.5,
+    "avg_revisions": 0.125,
+    "rag_usage_rate": 1.0,
+    "citation_rate": 0.875,
+    "avg_tool_calls": 3.5,
+    "avg_latency_s": 19.075,
+    "rows": [
+      {
+        "question": "How does byte pair encoding decide which pair to merge?",
+        "path": [
+          "input_guardrail",
+          "analyze_message",
+          "tutor_agent",
+          "reviewer_agent",
+          "finalize_answer"
+        ],
+        "latency_s": 16.7,
+        "first_review_passed": true,
+        "final_review_passed": true,
+        "review_score": 5,
+        "revisions": 0,
+        "tools_used": [
+          "search_vector_db",
+          "search_vector_db"
+        ],
+        "used_rag": true,
+        "has_citation": true
+      },
+      {
+        "question": "Compute the softmax of [2.0, 1.0, 0.1].",
+        "path": [
+          "input_guardrail",
+          "analyze_message",
+          "tutor_agent",
+          "reviewer_agent",
+          "finalize_answer"
+        ],
+        "latency_s": 14.2,
+        "first_review_passed": true,
+        "final_review_passed": true,
+        "review_score": 5,
+        "revisions": 0,
+        "tools_used": [
+          "search_vector_db",
+          "calculator",
+          "calculator",
+          "calculator",
+          "calculator"
+        ],
+        "used_rag": true,
+        "has_citation": true
+      },
+      {
+        "question": "What is the role of positional encoding in transformers?",
+        "path": [
+          "input_guardrail",
+          "analyze_message",
+          "tutor_agent",
+          "reviewer_agent",
+          "finalize_answer"
+        ],
+        "latency_s": 19.2,
+        "first_review_passed": true,
+        "final_review_passed": true,
+        "review_score": 5,
+        "revisions": 0,
+        "tools_used": [
+          "search_vector_db",
+          "search_vector_db"
+        ],
+        "used_rag": true,
+        "has_citation": true
+      },
+      {
+        "question": "Explain the Chinchilla scaling law.",
+        "path": [
+          "input_guardrail",
+          "analyze_message",
+          "tutor_agent",
+          "reviewer_agent",
+          "finalize_answer"
+        ],
+        "latency_s": 18.4,
+        "first_review_passed": true,
+        "final_review_passed": true,
+        "review_score": 5,
+        "revisions": 0,
+        "tools_used": [
+          "search_vector_db",
+          "search_vector_db"
+        ],
+        "used_rag": true,
+        "has_citation": true
+      },
+      {
+        "question": "What is nucleus sampling?",
+        "path": [
+          "input_guardrail",
+          "analyze_message",
+          "tutor_agent",
+          "reviewer_agent",
+          "finalize_answer"
+        ],
+        "latency_s": 15.6,
+        "first_review_passed": true,
+        "final_review_passed": true,
+        "review_score": 5,
+        "revisions": 0,
+        "tools_used": [
+          "search_vector_db",
+          "calculator"
+        ],
+        "used_rag": true,
+        "has_citation": true
+      },
+      {
+        "question": "How does attention fix the bottleneck of encoder-decoder RNNs?",
+        "path": [
+          "input_guardrail",
+          "analyze_message",
+          "tutor_agent",
+          "reviewer_agent",
+          "finalize_answer"
+        ],
+        "latency_s": 19.5,
+        "first_review_passed": true,
+        "final_review_passed": true,
+        "review_score": 5,
+        "revisions": 0,
+        "tools_used": [
+          "search_vector_db",
+          "search_vector_db"
+        ],
+        "used_rag": true,
+        "has_citation": true
+      },
+      {
+        "question": "What is perplexity of a sequence with token probabilities 0.25, 0.5 and 0.1?",
+        "path": [
+          "input_guardrail",
+          "analyze_message",
+          "tutor_agent",
+          "reviewer_agent",
+          "tutor_agent",
+          "reviewer_agent",
+          "finalize_answer"
+        ],
+        "latency_s": 31.7,
+        "first_review_passed": false,
+        "final_review_passed": false,
+        "review_score": 1,
+        "revisions": 1,
+        "tools_used": [
+          "search_vector_db",
+          "search_vector_db",
+          "search_vector_db",
+          "search_vector_db",
+          "calculator",
+          "search_vector_db",
+          "search_vector_db",
+          "search_vector_db",
+          "calculator",
+          "calculator"
+        ],
+        "used_rag": true,
+        "has_citation": false
+      },
+      {
+        "question": "What are the three phases of training an LLM?",
+        "path": [
+          "input_guardrail",
+          "analyze_message",
+          "tutor_agent",
+          "reviewer_agent",
+          "finalize_answer"
+        ],
+        "latency_s": 17.3,
+        "first_review_passed": true,
+        "final_review_passed": true,
+        "review_score": 5,
+        "revisions": 0,
+        "tools_used": [
+          "search_vector_db",
+          "search_vector_db",
+          "search_vector_db"
+        ],
+        "used_rag": true,
+        "has_citation": true
+      }
+    ]
+  },
+  "quiz": {
+    "n": 3,
+    "valid_rate": 1.0,
+    "grounded_question_rate": 1.0,
+    "rows": [
+      {
+        "topic": "tokenization",
+        "valid": true,
+        "n_questions": 3,
+        "grounded_questions": 3,
+        "answer_positions": [
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "topic": "attention",
+        "valid": true,
+        "n_questions": 3,
+        "grounded_questions": 3,
+        "answer_positions": [
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "topic": "sampling",
+        "valid": true,
+        "n_questions": 3,
+        "grounded_questions": 3,
+        "answer_positions": [
+          1,
+          0,
+          2
+        ]
+      }
+    ]
+  }
+}

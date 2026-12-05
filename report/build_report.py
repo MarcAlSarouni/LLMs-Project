@@ -191,6 +191,20 @@ def results_section():
         rows += [["Quiz Master (SOM)", f"Schema-valid quizzes, n={q['n']}", pct(q["valid_rate"])],
                  ["", "Questions citing a retrieved page", pct(q["grounded_question_rate"])]]
     story.append(table(rows, [1.2 * inch, 3.5 * inch, 2.3 * inch]))
+    failed = [row for row in r.get("end_to_end", {}).get("rows", []) if not row["final_review_passed"]]
+    if failed:
+        items = "; ".join(f"&quot;{row['question']}&quot; ({len(row['tools_used'])} tool calls, reviewer score "
+                          f"{row['review_score']})" for row in failed)
+        text = (f"<b>Failure analysis:</b> {items}. The Reviewer rejected the draft and its revision, so the "
+                "student received the &quot;could not fully verify&quot; warning instead of an unchecked answer.")
+        looped = all(len(row["tools_used"]) >= 8 for row in failed)
+        if looped:
+            text += (" The high number of tool calls shows the Tutor kept searching and most likely hit the ReAct "
+                     "step limit before writing an answer.")
+        if looped and r["end_to_end"].get("agent_recursion_limit", 12) < 16:
+            text += (" After this run we capped the Tutor at 3 searches in its prompt and raised the step limit "
+                     "from 12 to 16.")
+        story.append(P(text))
     return story
 
 
@@ -384,8 +398,8 @@ def build():
 
     # 10
     s += [P("10. Results and Testing", H1), *results_section(),
-          P(f"Representative cases (see {C('demo.py')}):", BODY),
-          table([["Input", "Path", "Observed behaviour"],
+          P(f"Representative cases (see {C('demo1.py')} and {C('demo2.py')}):", BODY),
+          table([["Input", "Path", "Expected behaviour (offline tests, demo)"],
                  ["How does BPE decide which pair to merge? Show me on 'low lower lowest'",
                   "input_guardrail, analyze_message, tutor_agent, reviewer_agent, finalize_answer", "RAG on L4 and a bpe_tokenizer call; the answer cites [L4, p.x]"],
                  ["Compute softmax of [2,1,0.1] and explain temperature", "tutor_agent (calculator)",
@@ -406,10 +420,10 @@ def build():
             f"and set {C('GOOGLE_API_KEY')}. Paths and the model can be changed there ({C('LECTURES_DIR')}, "
             f"{C('VECTOR_DB_DIR')}, {C('GEMINI_MODEL')}). Copy the lecture PDFs into {C('data/lectures/')}, then "
             f"run {C('python -m study_assistant.vector_db_init')}, then {C('python main.py')} (or "
-            f"{C('streamlit run streamlit_app.py')}, or {C('demo.py')}). Use {C('pytest')} for the offline tests "
+            f"{C('streamlit run streamlit_app.py')}, or {C('demo.py')}, which is also split into {C('demo1.py')} and {C('demo2.py')}). Use {C('pytest')} for the offline tests "
             f"and {C('python -m eval.run_eval')} for the evaluation. <b>APIs and cost:</b> the only external "
             "service is the Google Gemini API (gemini-3.5-flash for chat, gemini-embedding-001 for embeddings). "
-            "The free tier is enough; on the paid tier, one tutoring turn (4-6 calls) costs well under US$0.01. "
+            "A new free-tier key allows only about 20 chat requests per day per model: enough to try the assistant, not to run the full evaluation, which we ran on the paid tier. "
             f"No keys are committed: {C('.env')} is git-ignored.")]
 
     # 12

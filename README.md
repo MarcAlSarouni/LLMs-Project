@@ -68,6 +68,7 @@ src/study_assistant/
 main.py               terminal chat loop (/state, /history, /thread, /graph)
 streamlit_app.py      web chat with tool-call boxes and a state sidebar     (from P6 / P7)
 demo.py               scripted run through every execution path (for the demo video)
+demo1.py / demo2.py   the same demo split in two parts that complement each other
 eval/                 labelled test cases + evaluation script -> eval/results.json
 tests/                offline pytest suite with scripted fake LLMs (no API key needed)
 report/               report generator -> report/COE548_Final_Report.pdf
@@ -147,10 +148,19 @@ Streamlit chat:
 streamlit run streamlit_app.py
 ```
 
-Scripted demo that goes through every path:
+Scripted demo that goes through every path (add `--step` to pause before each turn):
 
 ```bash
 python demo.py
+```
+
+The demo is also split in two complementary parts. Part 1 covers the graph, the Tutor and Reviewer and the three tools; part 2 covers quiz and grading across turns, the safeguards, memory and thread isolation:
+
+```bash
+python demo1.py
+```
+```bash
+python demo2.py
 ```
 
 Offline tests (no API key needed):
@@ -201,6 +211,6 @@ Other attribution:
 
 ## Costs
 
-* **Gemini API:** this is the only external service. The chat model is `gemini-3.5-flash` and the embedding model is `gemini-embedding-001`. The free tier is enough for this project.
+* **Gemini API:** this is the only external service. The chat model is `gemini-3.5-flash` and the embedding model is `gemini-embedding-001`. A new free-tier key allows only about 20 chat requests per day per model, which is enough to try the assistant but not to run the full evaluation (that needs the paid tier).
 * **Paid tier:** see current Gemini API pricing. One tutoring turn makes 4 to 6 calls, about 10k tokens.
 * **Rate limits:** if you hit free-tier limits, run the evaluation with `EVAL_DELAY=6 python -m eval.run_eval`.

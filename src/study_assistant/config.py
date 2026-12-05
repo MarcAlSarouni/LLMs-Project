@@ -22,7 +22,7 @@ PROGRESS_FILE = Path(os.getenv("PROGRESS_FILE", PROJECT_ROOT / "data" / "progres
 RAG_TOP_K = int(os.getenv("RAG_TOP_K", "4"))            # passages returned by search_vector_db
 HISTORY_WINDOW = int(os.getenv("HISTORY_WINDOW", "8"))  # past messages given to each agent
 MAX_REVISIONS = int(os.getenv("MAX_REVISIONS", "1"))    # tutor <-> reviewer loop bound
-AGENT_RECURSION_LIMIT = int(os.getenv("AGENT_RECURSION_LIMIT", "12"))  # bounds ReAct tool loops
+AGENT_RECURSION_LIMIT = int(os.getenv("AGENT_RECURSION_LIMIT", "16"))  # bounds ReAct tool loops
 
 # Sampling temperature per agent (COE548 "Sampling" lecture): 0 = near-greedy and reproducible
 # for routing, reviewing and grading; higher = more diverse for quiz generation.
