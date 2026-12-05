@@ -11,6 +11,37 @@ It is built on the examples in the course repository
 [samer-saabjr/COE549](https://github.com/samer-saabjr/COE549). The section
 [How the course resources were used](#how-the-course-resources-were-used) lists what was adapted and what is new.
 
+## Quick start (submission ZIP)
+
+The submission ZIP already contains the vector database (`vector_db/`) and the lecture PDFs, so there is nothing to build. You only need Python 3.11 and a Gemini API key.
+
+Mac / Linux:
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -e .
+cp .env.template .env
+```
+
+Windows (PowerShell):
+
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\activate
+pip install -e .
+copy .env.template .env
+```
+
+Then open `.env`, set `GOOGLE_API_KEY=...` (see [API Key Setup](#api-key-setup)) and run:
+
+```bash
+python -m pytest -q      # offline tests, no key needed
+python main.py           # terminal chat
+```
+
+If something fails, see [Troubleshooting](#troubleshooting).
+
 ## Architecture
 
 ```
@@ -97,7 +128,7 @@ python3.11 -m venv .venv
 source .venv/bin/activate
 ```
 
-On Windows, activate it with `.venv\Scripts\activate`.
+On Windows, use `py -3.11 -m venv .venv` and activate it with `.venv\Scripts\activate`.
 
 ## 2. Installing dependencies
 
@@ -114,7 +145,7 @@ This installs everything in `requirements.txt` and makes `import study_assistant
 The project uses Google Gemini through its free tier.
 
 1. Get a key at https://aistudio.google.com/app/apikey. It looks like `AIzaSy...`.
-2. Copy `.env.template` to `.env` (`cp .env.template .env`), then set `GOOGLE_API_KEY` in it:
+2. Copy `.env.template` to `.env` (`cp .env.template .env`, or `copy .env.template .env` on Windows), then set `GOOGLE_API_KEY` in it:
 
 ```
 GOOGLE_API_KEY=AIzaSy...
@@ -124,7 +155,9 @@ GOOGLE_API_KEY=AIzaSy...
 
 # Data
 
-Copy the COE548 lecture PDFs into `data/lectures/`, or set `LECTURES_DIR` in `.env` to the folder that holds them. The slides are course material, so they are not committed. Then build the vector database once:
+If you use the submission ZIP, the PDFs and the vector database are already included: skip this section.
+
+Otherwise, copy the COE548 lecture PDFs into `data/lectures/`, or set `LECTURES_DIR` in `.env` to the folder that holds them. The slides are course material, so they are not committed. Then build the vector database once:
 
 ```bash
 python -m study_assistant.vector_db_init
@@ -214,3 +247,15 @@ Other attribution:
 * **Gemini API:** this is the only external service. The chat model is `gemini-3.5-flash` and the embedding model is `gemini-embedding-001`. A new free-tier key allows only about 20 chat requests per day per model, which is enough to try the assistant but not to run the full evaluation (that needs the paid tier).
 * **Paid tier:** see current Gemini API pricing. One tutoring turn makes 4 to 6 calls, about 10k tokens.
 * **Rate limits:** if you hit free-tier limits, run the evaluation with `EVAL_DELAY=6 python -m eval.run_eval`.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `No module named ...` or `command not found: python` | The virtual environment is not active. Run `source .venv/bin/activate` (Mac) or `.venv\Scripts\activate` (Windows) in the project folder, then `pip install -e .` if needed. |
+| Windows: "running scripts is disabled on this system" | Run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once in PowerShell, then activate again. |
+| `python3.11` not found | Install Python 3.11 from python.org. On Windows use `py -3.11` instead of `python3.11`. |
+| `429 RESOURCE_EXHAUSTED` | Rate limit. A new free-tier key allows about 20 chat requests per day per model. Wait, or use a key with billing enabled. |
+| `404 NOT_FOUND` for the model | Google closed the model to new keys. Set another one in `.env`, e.g. `GEMINI_MODEL=gemini-3.5-flash-lite`. |
+| `API key not valid` | Check the `GOOGLE_API_KEY=` line in `.env` (no quotes or spaces). |
+| `vector_db_init` starts embedding although `vector_db/` exists | Make sure `vector_db/` is directly inside the project folder (next to `README.md`). |
